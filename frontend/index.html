@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+        content="Student Performance Prediction System – predict pass or fail using ML." />
+  <title>Student Performance Predictor</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ── Background decoration ─────────────────────────────────────── -->
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <!-- ── Page header ───────────────────────────────────────────────── -->
+  <header class="page-header">
+    <div class="header-icon">🎓</div>
+    <div>
+      <h1>Student Performance Predictor</h1>
+      <p class="subtitle">
+        AI-powered pass / fail prediction using Logistic Regression
+      </p>
+    </div>
+  </header>
+
+  <!-- ── Main layout ───────────────────────────────────────────────── -->
+  <main class="main-grid">
+
+    <!-- ── Prediction card ─────────────────────────────────────────── -->
+    <section class="card predict-card" aria-label="Prediction form">
+      <h2 class="card-title">Enter Student Details</h2>
+
+      <form id="predict-form" novalidate>
+
+        <!-- Study Hours -->
+        <div class="form-group">
+          <label for="study-hours">
+            📚 Study Hours
+            <span class="hint">(per week, 0–24)</span>
+          </label>
+          <div class="input-wrap">
+            <input id="study-hours" type="number" min="0" max="24" step="0.5"
+                   placeholder="e.g. 7" required />
+            <span class="unit">hrs</span>
+          </div>
+          <p class="error-msg" id="err-hours" hidden></p>
+        </div>
+
+        <!-- Attendance -->
+        <div class="form-group">
+          <label for="attendance">
+            📅 Attendance
+            <span class="hint">(0–100 %)</span>
+          </label>
+          <div class="input-wrap">
+            <input id="attendance" type="number" min="0" max="100" step="1"
+                   placeholder="e.g. 85" required />
+            <span class="unit">%</span>
+          </div>
+          <p class="error-msg" id="err-attendance" hidden></p>
+        </div>
+
+        <!-- Previous Score -->
+        <div class="form-group">
+          <label for="previous-score">
+            📝 Previous Score
+            <span class="hint">(0–100)</span>
+          </label>
+          <div class="input-wrap">
+            <input id="previous-score" type="number" min="0" max="100" step="1"
+                   placeholder="e.g. 72" required />
+            <span class="unit">pts</span>
+          </div>
+          <p class="error-msg" id="err-score" hidden></p>
+        </div>
+
+        <!-- Submit button -->
+        <button type="submit" class="btn-predict" id="predict-btn">
+          <span class="btn-text">Predict Result</span>
+          <span class="btn-spinner" hidden>⏳</span>
+        </button>
+
+      </form>
+
+      <!-- ── Result banner ──────────────────────────────────────────── -->
+      <div class="result-banner" id="result-banner" hidden>
+        <div class="result-icon" id="result-icon"></div>
+        <div class="result-label" id="result-label"></div>
+        <div class="result-prob" id="result-prob"></div>
+      </div>
+
+      <!-- ── API error message ──────────────────────────────────────── -->
+      <div class="api-error" id="api-error" hidden>
+        ⚠️ <span id="api-error-text"></span>
+      </div>
+    </section>
+
+    <!-- ── Info / tip card ─────────────────────────────────────────── -->
+    <aside class="card info-card" aria-label="How it works">
+      <h2 class="card-title">How It Works</h2>
+      <ol class="how-list">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>Enter your data</strong>
+            <p>Fill in study hours, attendance %, and your previous exam score.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>ML Model predicts</strong>
+            <p>A Logistic Regression model trained on 500 student records analyses patterns.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Instant result</strong>
+            <p>You see PASS ✅ or FAIL ❌ with the confidence probability.</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="tip-box">
+        <p>💡 <strong>Tip:</strong> Studying more than 6 hrs/week +
+           ≥80 % attendance greatly improves your probability of passing!</p>
+      </div>
+
+      <!-- Feature importance bar chart (drawn by JS) -->
+      <h3 class="chart-title">Feature Importance</h3>
+      <div class="importance-bars" id="importance-bars">
+        <div class="importance-row">
+          <span class="imp-label">Study Hours</span>
+          <div class="imp-track">
+            <div class="imp-fill" style="width: 40%" data-val="40"></div>
+          </div>
+          <span class="imp-pct">40 %</span>
+        </div>
+        <div class="importance-row">
+          <span class="imp-label">Previous Score</span>
+          <div class="imp-track">
+            <div class="imp-fill" style="width: 35%" data-val="35"></div>
+          </div>
+          <span class="imp-pct">35 %</span>
+        </div>
+        <div class="importance-row">
+          <span class="imp-label">Attendance</span>
+          <div class="imp-track">
+            <div class="imp-fill" style="width: 25%" data-val="25"></div>
+          </div>
+          <span class="imp-pct">25 %</span>
+        </div>
+      </div>
+
+      <!-- Probability gauge (updated after prediction) -->
+      <div class="gauge-section" id="gauge-section" hidden>
+        <h3 class="chart-title">Pass Probability</h3>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background arc -->
+            <path class="gauge-bg"
+                  d="M 15 100 A 85 85 0 0 1 185 100"
+                  fill="none" stroke="#2a2f47" stroke-width="18"
+                  stroke-linecap="round"/>
+            <!-- Foreground arc (dynamic) -->
+            <path class="gauge-fg" id="gauge-arc"
+                  d="M 15 100 A 85 85 0 0 1 185 100"
+                  fill="none" stroke="#4ade80" stroke-width="18"
+                  stroke-linecap="round"
+                  stroke-dasharray="267"
+                  stroke-dashoffset="267"/>
+            <!-- Percentage text -->
+            <text x="100" y="95" text-anchor="middle"
+                  class="gauge-text" id="gauge-text">0 %</text>
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ── History table ─────────────────────────────────────────────── -->
+  <section class="card history-card" id="history-section" hidden>
+    <h2 class="card-title">Prediction History</h2>
+    <div class="table-wrap">
+      <table id="history-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Study Hours</th>
+            <th>Attendance %</th>
+            <th>Previous Score</th>
+            <th>Result</th>
+            <th>Probability</th>
+          </tr>
+        </thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────────────── -->
+  <footer class="page-footer">
+    CSE-4060 · Data Warehousing &amp; Data Mining ·
+    Student Performance Prediction System
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
